@@ -235,9 +235,6 @@ a.button.kc-notify{text-decoration:none;display:inline-flex;align-items:center;g
 .kc-suggest input{padding-right:32px}
 .kc-suggest-clear{position:absolute;top:50%;right:5px;transform:translateY(-50%);width:24px;height:24px;display:grid;place-items:center;border:0;border-radius:50%;background:transparent;color:var(--muted);font-size:19px;line-height:1;cursor:pointer}
 .kc-suggest-clear:hover{background:var(--cream);color:var(--ink)}
-.kc-type-pills{margin-top:-18px}
-.kc-pill-count{opacity:.55;font-size:.92em}
-@media (max-width:600px){.kc-type-pills{margin-top:-6px}}
 
 /* Nombre d’articles affiché à côté d’un type dans les suggestions de recherche. */
 .kc-suggest-count{margin-left:6px;font-size:11px;font-weight:600;color:var(--muted)}
@@ -246,3 +243,10 @@ a.button.kc-notify{text-decoration:none;display:inline-flex;align-items:center;g
    pour ne pas passer sous l’en-tête collant) et la liste ne dépasse jamais de l’écran. */
 .kc-suggest{scroll-margin-top:88px}
 @media (max-width:600px){.kc-suggest-list{max-height:min(46vh,260px)}}
+
+/* Type actif : une seule étiquette à côté du compteur de résultats, pour voir
+   pourquoi la liste est filtrée et pouvoir y renoncer d’un geste. */
+.kc-toolbar-left{display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-width:0}
+.kc-active-filter{display:inline-flex;align-items:center;gap:8px;border:1px solid #deded8;background:#fff;border-radius:100px;padding:5px 10px 5px 13px;font-size:11px;color:#5a5d57;line-height:1.4}
+.kc-active-filter:hover{border-color:#b9b9b0;color:var(--ink)}
+.kc-active-filter span{font-size:15px;line-height:1;color:var(--muted)}
