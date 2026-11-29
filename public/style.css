@@ -225,3 +225,9 @@
 a.kc-quickadd.kc-notify{text-decoration:none;background:var(--paper);color:var(--brown);border-color:var(--brown)}
 a.kc-quickadd.kc-notify:hover{background:var(--brown);color:#fff}
 a.button.kc-notify{text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+/* ── Suggestions de recherche ─────────────────── */
+.kc-suggest{position:relative}
+.kc-suggest-list{position:absolute;z-index:40;top:calc(100% + 4px);left:0;right:0;margin:0;padding:4px;list-style:none;max-height:260px;overflow-y:auto;background:var(--paper);border:1px solid var(--line);border-radius:9px;box-shadow:0 10px 26px rgba(53,40,35,.14)}
+.kc-suggest-list li{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:8px 10px;border-radius:6px;cursor:pointer;font-size:13px;font-weight:500;color:var(--ink)}
+.kc-suggest-list li.on{background:var(--cream)}
+.kc-suggest-list li small{flex:none;font-size:10px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
