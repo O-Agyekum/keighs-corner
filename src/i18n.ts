@@ -310,6 +310,8 @@ const D: Record<string, [string, string, string]> = {
   'Partager': ['Share', 'Compartir', 'Teilen'],
   'Lien copié ✓': ['Link copied ✓', 'Enlace copiado ✓', 'Link kopiert ✓'],
   'Copiez ce lien :': ['Copy this link:', 'Copia este enlace:', 'Diesen Link kopieren:'],
+  'Produit': ['Product', 'Producto', 'Produkt'],
+  'Couleur': ['Colour', 'Color', 'Farbe'],
 };
 
 Object.assign(D, LEGAL_D);

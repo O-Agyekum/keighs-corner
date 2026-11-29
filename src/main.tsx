@@ -117,6 +117,50 @@ function App(){
 const notifyMailto=p=>{const link=location.href.split('#')[0]+'#/product/'+p.id;return 'mailto:'+LEGAL.email+'?subject='+encodeURIComponent('Me prévenir du retour : '+p.title)+'&body='+encodeURIComponent(`Bonjour Keigh’s Corner,\n\nPouvez-vous me prévenir par e-mail lorsque cet article sera de nouveau disponible ?\n\n${p.title} — ${link}\n\nMerci !`)};
 // Partage d’un produit : feuille de partage du téléphone si disponible, sinon copie du lien.
 const shareProduct=async(p,setNotice)=>{const url=SITE_URL+'p/'+p.id+'/';try{if(navigator.share){await navigator.share({title:p.title+' — Keigh’s Corner',url});return;}}catch(e){if(e&&e.name==='AbortError')return;}try{await navigator.clipboard.writeText(url);setNotice(tr('Lien copié ✓'));}catch{window.prompt(tr('Copiez ce lien :'),url);}};
+// Champ de recherche avec suggestions : au clic, la boutique propose des noms réels
+// (produits, couleurs, catégories) pour montrer ce que l’on peut taper.
+function SearchSuggest({products,q,setQ}){
+ const [open,setOpen]=useState(false),[hi,setHi]=useState(-1);
+ const box=useRef(null);
+ const term=(q||'').trim().toLowerCase();
+ const list=useMemo(()=>{
+  const live=products.filter(p=>p.published!==false);
+  const seen=new Set(),out=[];
+  const push=(label,kind)=>{const k=label.toLowerCase();if(!label||seen.has(k)||out.length>=8)return;seen.add(k);out.push({label,kind});};
+  // Seuls des termes qui donnent vraiment des résultats, et identiques dans toutes
+  // les langues (noms de produits, couleurs). Les catégories ont déjà leurs boutons.
+  if(!term){
+   // Champ vide : un aperçu de ce que l’on peut taper, un produit par famille.
+   const fam=new Set();
+   live.filter(p=>p.stock>0).forEach(p=>{if(!fam.has(p.family)){fam.add(p.family);push(p.title,'product')}});
+   live.forEach(p=>push(p.title,'product'));
+  }else{
+   live.filter(p=>p.title.toLowerCase().includes(term)).forEach(p=>push(p.title,'product'));
+   [...new Set(live.map(p=>p.color))].filter(c=>c&&c.toLowerCase().includes(term)).forEach(c=>push(c,'color'));
+  }
+  return out;
+ },[products,term]);
+ const choose=val=>{setQ(val);setOpen(false);setHi(-1)};
+ const onKey=e=>{
+  if(e.key==='Escape'){setOpen(false);setHi(-1);return}
+  if(!open||!list.length)return;
+  if(e.key==='ArrowDown'){e.preventDefault();setHi(h=>(h+1)%list.length)}
+  else if(e.key==='ArrowUp'){e.preventDefault();setHi(h=>(h<=0?list.length:h)-1)}
+  else if(e.key==='Enter'&&hi>=0){e.preventDefault();choose(list[hi].label)}
+ };
+ useEffect(()=>{const away=e=>{if(box.current&&!box.current.contains(e.target))setOpen(false)};
+  document.addEventListener('pointerdown',away);return()=>document.removeEventListener('pointerdown',away)},[]);
+ const kind={product:tr('Produit'),color:tr('Couleur')};
+ return <div className="kc-suggest" ref={box}>
+  <input placeholder={tr("Nom, marque, couleur…")} value={q} autoComplete="off" role="combobox" aria-expanded={open&&list.length>0} aria-controls="kc-suggest-list"
+   onChange={e=>{setQ(e.target.value);setOpen(true);setHi(-1)}} onFocus={()=>setOpen(true)} onKeyDown={onKey}/>
+  {open&&list.length>0&&<ul className="kc-suggest-list" id="kc-suggest-list" role="listbox">
+   {list.map((it,i)=><li key={it.kind+it.label} role="option" aria-selected={i===hi} className={i===hi?'on':''}
+     onMouseEnter={()=>setHi(i)} onMouseDown={e=>{e.preventDefault();choose(it.label)}}>
+     <span>{it.label}</span><small>{kind[it.kind]}</small></li>)}
+  </ul>}
+ </div>;
+}
 function Breadcrumb({items}){return <nav className="breadcrumbs" aria-label={tr("Fil d’Ariane")}><a href="#/">{tr("Accueil")}</a>{items.map((it,i)=><React.Fragment key={i}><Icon name="chevron" size={13}/>{it.path?<a href={'#'+it.path}>{tr(it.text)}</a>:<span>{tr(it.text)}</span>}</React.Fragment>)}</nav>}
 function ProductCard({p,favs,toggleFav,addCart,compact=false}){
  return <article className={'product-card '+(compact?'compact':'')}>
@@ -150,7 +194,7 @@ function Shop({products,favs,toggleFav,addCart,route,q,setQ}){
  const list=useMemo(()=>products.filter(p=>{
   const term=(q||'').toLowerCase();return p.published!==false&& (!term||(`${p.title} ${p.brand} ${p.category} ${p.color}`).toLowerCase().includes(term))&&(selected==='Tout voir'||p.category===selected)&&(condition==='Tous'||p.condition===condition)&&(showSold||p.stock>0);
  }).sort((a,b)=>sort==='low'?a.price-b.price:sort==='high'?b.price-a.price:sort==='az'?a.title.localeCompare(b.title):0),[products,selected,condition,sort,showSold,q]);
- return <div className="container shop-page"><Breadcrumb items={[{text:'Boutique'}]}/><div className="shop-title"><span className="eyebrow">{tr("LA SÉLECTION")}</span><h1>{tr(cat?cat:'Tous nos accessoires')}<span className="item-count">{tr(list.length===1?"1 article":"{n} articles",{n:String(list.length)})}</span></h1></div><div className="category-pills">{categories.map(c=><button key={c.slug} className={'category-pill '+(selected===c.label?'on':'')} onClick={()=>setSelected(c.label)}>{tr(c.label)}</button>)}</div><div className="catalog-layout"><aside className="filters"><div className="filters-title"><Icon name="filter"/><b>{tr("Affiner")}</b></div><label>{tr("Rechercher")}<input placeholder={tr("Nom, marque, couleur…")} value={q} onChange={e=>setQ(e.target.value)}/></label><label>{tr("État")}<select value={condition} onChange={e=>setCondition(e.target.value)}><option value="Tous">{tr("Tous")}</option><option value="Neuf">{tr("Neuf")}</option><option value="Très bon état">{tr("Très bon état")}</option><option value="Bon état">{tr("Bon état")}</option><option value="Satisfaisant">{tr("Satisfaisant")}</option></select></label><label className="checkline"><input type="checkbox" checked={showSold} onChange={e=>setShowSold(e.target.checked)}/> {tr("Inclure les articles épuisés")}</label><button className="clear-button" onClick={()=>{setSelected('Tout voir');setCondition('Tous');setQ('');setShowSold(true)}}>{tr("Effacer les filtres")}</button></aside><div><div className="catalog-toolbar"><span>{tr(list.length===1?"1 résultat":"{n} résultats",{n:String(list.length)})}</span><label>{tr("Trier par")} <select value={sort} onChange={e=>setSort(e.target.value)}><option value="new">{tr("Sélection")}</option><option value="low">{tr("Prix croissant")}</option><option value="high">{tr("Prix décroissant")}</option><option value="az">{tr("Nom A-Z")}</option></select></label></div><ProductGrid products={list} favs={favs} toggleFav={toggleFav} empty={tr("Aucun accessoire ne correspond à ces filtres.")} addCart={addCart}/></div></div></div>
+ return <div className="container shop-page"><Breadcrumb items={[{text:'Boutique'}]}/><div className="shop-title"><span className="eyebrow">{tr("LA SÉLECTION")}</span><h1>{tr(cat?cat:'Tous nos accessoires')}<span className="item-count">{tr(list.length===1?"1 article":"{n} articles",{n:String(list.length)})}</span></h1></div><div className="category-pills">{categories.map(c=><button key={c.slug} className={'category-pill '+(selected===c.label?'on':'')} onClick={()=>setSelected(c.label)}>{tr(c.label)}</button>)}</div><div className="catalog-layout"><aside className="filters"><div className="filters-title"><Icon name="filter"/><b>{tr("Affiner")}</b></div><label>{tr("Rechercher")}<SearchSuggest products={products} q={q} setQ={setQ}/></label><label>{tr("État")}<select value={condition} onChange={e=>setCondition(e.target.value)}><option value="Tous">{tr("Tous")}</option><option value="Neuf">{tr("Neuf")}</option><option value="Très bon état">{tr("Très bon état")}</option><option value="Bon état">{tr("Bon état")}</option><option value="Satisfaisant">{tr("Satisfaisant")}</option></select></label><label className="checkline"><input type="checkbox" checked={showSold} onChange={e=>setShowSold(e.target.checked)}/> {tr("Inclure les articles épuisés")}</label><button className="clear-button" onClick={()=>{setSelected('Tout voir');setCondition('Tous');setQ('');setShowSold(true)}}>{tr("Effacer les filtres")}</button></aside><div><div className="catalog-toolbar"><span>{tr(list.length===1?"1 résultat":"{n} résultats",{n:String(list.length)})}</span><label>{tr("Trier par")} <select value={sort} onChange={e=>setSort(e.target.value)}><option value="new">{tr("Sélection")}</option><option value="low">{tr("Prix croissant")}</option><option value="high">{tr("Prix décroissant")}</option><option value="az">{tr("Nom A-Z")}</option></select></label></div><ProductGrid products={list} favs={favs} toggleFav={toggleFav} empty={tr("Aucun accessoire ne correspond à ces filtres.")} addCart={addCart}/></div></div></div>
 }
 function ProductDetail({products,byId,slug,favs,toggleFav,addCart,setNotice}){
  const p=byId(slug);const [tab,setTab]=useState('Détails');const [mainImage,setMainImage]=useState(p?.image||'');useEffect(()=>{setMainImage(p?.image||'')},[p?.id]);
