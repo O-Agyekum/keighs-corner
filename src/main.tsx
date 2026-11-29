@@ -119,38 +119,45 @@ const notifyMailto=p=>{const link=location.href.split('#')[0]+'#/product/'+p.id;
 const shareProduct=async(p,setNotice)=>{const url=SITE_URL+'p/'+p.id+'/';try{if(navigator.share){await navigator.share({title:p.title+' — Keigh’s Corner',url});return;}}catch(e){if(e&&e.name==='AbortError')return;}try{await navigator.clipboard.writeText(url);setNotice(tr('Lien copié ✓'));}catch{window.prompt(tr('Copiez ce lien :'),url);}};
 // Champ de recherche avec suggestions : au clic, la boutique propose des noms réels
 // (produits, couleurs, catégories) pour montrer ce que l’on peut taper.
-function SearchSuggest({products,q,setQ}){
+function SearchSuggest({products,q,setQ,families,family,setFamily}){
  const [open,setOpen]=useState(false),[hi,setHi]=useState(-1);
  const box=useRef(null);
  const term=(q||'').trim().toLowerCase();
+ const lang=getLang();
  const list=useMemo(()=>{
   const live=products.filter(p=>p.published!==false);
   const seen=new Set(),out=[];
-  const push=(label,kind)=>{const k=label.toLowerCase();if(!label||seen.has(k)||out.length>=8)return;seen.add(k);out.push({label,kind});};
-  // Seuls des termes qui donnent vraiment des résultats, et identiques dans toutes
-  // les langues (noms de produits, couleurs). Les catégories ont déjà leurs boutons.
+  const push=(label,kind,n)=>{const k=kind+'|'+String(label).toLowerCase();if(!label||seen.has(k)||out.length>=8)return;seen.add(k);out.push({label,kind,n});};
+  // Les types de produits d’abord : c’est le chemin le plus court vers le bon rayon.
+  // Ensuite seulement des termes qui donnent vraiment des résultats et qui sont
+  // identiques dans toutes les langues (noms de produits, couleurs).
+  const types=(families||[]).length>1?families.filter(f=>f.name!==family):[];
   if(!term){
-   // Champ vide : un aperçu de ce que l’on peut taper, un produit par famille.
+   // Champ vide : un aperçu de ce que l’on peut chercher — les types, puis un produit par famille.
+   types.slice(0,5).forEach(f=>push(f.name,'type',f.n));
    const fam=new Set();
    live.filter(p=>p.stock>0).forEach(p=>{if(!fam.has(p.family)){fam.add(p.family);push(p.title,'product')}});
    live.forEach(p=>push(p.title,'product'));
   }else{
+   // Le type se trouve aussi bien par son nom traduit que par son nom d’origine.
+   types.filter(f=>tr(f.name).toLowerCase().includes(term)||f.name.toLowerCase().includes(term)).forEach(f=>push(f.name,'type',f.n));
    live.filter(p=>p.title.toLowerCase().includes(term)).forEach(p=>push(p.title,'product'));
    [...new Set(live.map(p=>p.color))].filter(c=>c&&c.toLowerCase().includes(term)).forEach(c=>push(c,'color'));
   }
   return out;
- },[products,term]);
- const choose=val=>{setQ(val);setOpen(false);setHi(-1)};
+ },[products,term,families,family,lang]);
+ // Un type agit sur le filtre par type ; un nom ou une couleur remplit la recherche.
+ const choose=it=>{if(it.kind==='type'){setFamily(it.label);setQ('')}else setQ(it.label);setOpen(false);setHi(-1)};
  const onKey=e=>{
   if(e.key==='Escape'){setOpen(false);setHi(-1);return}
   if(!open||!list.length)return;
   if(e.key==='ArrowDown'){e.preventDefault();setHi(h=>(h+1)%list.length)}
   else if(e.key==='ArrowUp'){e.preventDefault();setHi(h=>(h<=0?list.length:h)-1)}
-  else if(e.key==='Enter'&&hi>=0){e.preventDefault();choose(list[hi].label)}
+  else if(e.key==='Enter'&&hi>=0){e.preventDefault();choose(list[hi])}
  };
  useEffect(()=>{const away=e=>{if(box.current&&!box.current.contains(e.target))setOpen(false)};
   document.addEventListener('pointerdown',away);return()=>document.removeEventListener('pointerdown',away)},[]);
- const kind={product:tr('Produit'),color:tr('Couleur')};
+ const kind={product:tr('Produit'),color:tr('Couleur'),type:tr('Type')};
  return <div className="kc-suggest" ref={box}>
   <input placeholder={tr("Nom, marque, couleur…")} value={q} autoComplete="off" role="combobox" aria-expanded={open&&list.length>0} aria-controls="kc-suggest-list"
    onChange={e=>{setQ(e.target.value);setOpen(true);setHi(-1)}} onFocus={()=>setOpen(true)} onKeyDown={onKey}/>
@@ -158,8 +165,8 @@ function SearchSuggest({products,q,setQ}){
    onMouseDown={e=>e.preventDefault()} onClick={()=>{setQ('');setOpen(false);setHi(-1)}}>&times;</button>}
   {open&&list.length>0&&<ul className="kc-suggest-list" id="kc-suggest-list" role="listbox">
    {list.map((it,i)=><li key={it.kind+it.label} role="option" aria-selected={i===hi} className={i===hi?'on':''}
-     onMouseEnter={()=>setHi(i)} onMouseDown={e=>{e.preventDefault();choose(it.label)}}>
-     <span>{it.label}</span><small>{kind[it.kind]}</small></li>)}
+     onMouseEnter={()=>setHi(i)} onMouseDown={e=>{e.preventDefault();choose(it)}}>
+     <span>{it.kind==='type'?tr(it.label):it.label}{it.kind==='type'&&<span className="kc-suggest-count">{it.n}</span>}</span><small>{kind[it.kind]}</small></li>)}
   </ul>}
  </div>;
 }
@@ -203,7 +210,7 @@ function Shop({products,favs,toggleFav,addCart,route,q,setQ}){
  {families.length>1&&<div className="category-pills kc-type-pills">
   <button className={'category-pill '+(family==='all'?'on':'')} onClick={()=>setFamily('all')}>{tr('Tous les types')}</button>
   {families.map(f=><button key={f.name} className={'category-pill '+(family===f.name?'on':'')} onClick={()=>setFamily(f.name)}>{tr(f.name)} <span className="kc-pill-count">{f.n}</span></button>)}
- </div>}<div className="catalog-layout"><aside className="filters"><div className="filters-title"><Icon name="filter"/><b>{tr("Affiner")}</b></div><label>{tr("Rechercher")}<SearchSuggest products={products} q={q} setQ={setQ}/></label><label>{tr("État")}<select value={condition} onChange={e=>setCondition(e.target.value)}><option value="Tous">{tr("Tous")}</option><option value="Neuf">{tr("Neuf")}</option><option value="Très bon état">{tr("Très bon état")}</option><option value="Bon état">{tr("Bon état")}</option><option value="Satisfaisant">{tr("Satisfaisant")}</option></select></label><label className="checkline"><input type="checkbox" checked={showSold} onChange={e=>setShowSold(e.target.checked)}/> {tr("Inclure les articles épuisés")}</label><button className="clear-button" onClick={()=>{setSelected('Tout voir');setFamily('all');setCondition('Tous');setQ('');setShowSold(true)}}>{tr("Effacer les filtres")}</button></aside><div><div className="catalog-toolbar"><span>{tr(list.length===1?"1 résultat":"{n} résultats",{n:String(list.length)})}</span><label>{tr("Trier par")} <select value={sort} onChange={e=>setSort(e.target.value)}><option value="new">{tr("Sélection")}</option><option value="low">{tr("Prix croissant")}</option><option value="high">{tr("Prix décroissant")}</option><option value="az">{tr("Nom A-Z")}</option></select></label></div><ProductGrid products={list} favs={favs} toggleFav={toggleFav} empty={tr("Aucun accessoire ne correspond à ces filtres.")} addCart={addCart}/></div></div></div>
+ </div>}<div className="catalog-layout"><aside className="filters"><div className="filters-title"><Icon name="filter"/><b>{tr("Affiner")}</b></div><label>{tr("Rechercher")}<SearchSuggest products={products} q={q} setQ={setQ} families={families} family={family} setFamily={setFamily}/></label><label>{tr("État")}<select value={condition} onChange={e=>setCondition(e.target.value)}><option value="Tous">{tr("Tous")}</option><option value="Neuf">{tr("Neuf")}</option><option value="Très bon état">{tr("Très bon état")}</option><option value="Bon état">{tr("Bon état")}</option><option value="Satisfaisant">{tr("Satisfaisant")}</option></select></label><label className="checkline"><input type="checkbox" checked={showSold} onChange={e=>setShowSold(e.target.checked)}/> {tr("Inclure les articles épuisés")}</label><button className="clear-button" onClick={()=>{setSelected('Tout voir');setFamily('all');setCondition('Tous');setQ('');setShowSold(true)}}>{tr("Effacer les filtres")}</button></aside><div><div className="catalog-toolbar"><span>{tr(list.length===1?"1 résultat":"{n} résultats",{n:String(list.length)})}</span><label>{tr("Trier par")} <select value={sort} onChange={e=>setSort(e.target.value)}><option value="new">{tr("Sélection")}</option><option value="low">{tr("Prix croissant")}</option><option value="high">{tr("Prix décroissant")}</option><option value="az">{tr("Nom A-Z")}</option></select></label></div><ProductGrid products={list} favs={favs} toggleFav={toggleFav} empty={tr("Aucun accessoire ne correspond à ces filtres.")} addCart={addCart}/></div></div></div>
 }
 function ProductDetail({products,byId,slug,favs,toggleFav,addCart,setNotice}){
  const p=byId(slug);const [tab,setTab]=useState('Détails');const [mainImage,setMainImage]=useState(p?.image||'');useEffect(()=>{setMainImage(p?.image||'')},[p?.id]);

@@ -311,6 +311,7 @@ const D: Record<string, [string, string, string]> = {
   'Copiez ce lien :': ['Copy this link:', 'Copia este enlace:', 'Diesen Link kopieren:'],
   'Produit': ['Product', 'Producto', 'Produkt'],
   'Couleur': ['Colour', 'Color', 'Farbe'],
+  'Type': ['Type', 'Tipo', 'Art'],
   // Familles de produits et filtre par type
   'Mini handbags': ['Mini handbags', 'Minibolsos', 'Mini-Handtaschen'],
   'Woven shoulder bags': ['Woven shoulder bags', 'Bolsos tejidos', 'Geflochtene Schultertaschen'],
