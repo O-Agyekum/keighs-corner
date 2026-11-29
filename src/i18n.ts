@@ -312,6 +312,19 @@ const D: Record<string, [string, string, string]> = {
   'Copiez ce lien :': ['Copy this link:', 'Copia este enlace:', 'Diesen Link kopieren:'],
   'Produit': ['Product', 'Producto', 'Produkt'],
   'Couleur': ['Colour', 'Color', 'Farbe'],
+  // Familles de produits et filtre par type
+  'Mini handbags': ['Mini handbags', 'Minibolsos', 'Mini-Handtaschen'],
+  'Woven shoulder bags': ['Woven shoulder bags', 'Bolsos tejidos', 'Geflochtene Schultertaschen'],
+  'Jelly bags': ['Jelly bags', 'Bolsos jelly', 'Jelly-Taschen'],
+  'Y2K shoulder bags': ['Y2K shoulder bags', 'Bolsos Y2K', 'Y2K-Schultertaschen'],
+  'Mobile bags': ['Phone bags', 'Bolsos para móvil', 'Handytaschen'],
+  'Shoulder bags': ['Shoulder bags', 'Bolsos de hombro', 'Schultertaschen'],
+  'Bag charms': ['Bag charms', 'Colgantes para bolso', 'Taschenanhänger'],
+  'Plaid scarves': ['Plaid scarves', 'Bufandas de cuadros', 'Karoschals'],
+  'Silk scarves': ['Silk scarves', 'Pañuelos de seda', 'Seidentücher'],
+  'Scarves': ['Scarves', 'Pañuelos', 'Tücher'],
+  'Tous les types': ['All types', 'Todos los tipos', 'Alle Typen'],
+  'Effacer la recherche': ['Clear search', 'Borrar la búsqueda', 'Suche löschen'],
 };
 
 Object.assign(D, LEGAL_D);
@@ -341,6 +354,17 @@ try { document.documentElement.lang = current; } catch {}
 // tr('Texte français', { var: 'valeur' }) → texte traduit dans la langue choisie.
 // Textes français reformulés après coup (la clé d’origine reste la même dans le code).
 const FR: Record<string, string> = {
+  // Familles de produits (valeurs stockées en anglais dans les fiches).
+  'Mini handbags': 'Mini sacs à main',
+  'Woven shoulder bags': 'Sacs tressés',
+  'Jelly bags': 'Sacs jelly',
+  'Y2K shoulder bags': 'Sacs Y2K',
+  'Mobile bags': 'Sacs téléphone',
+  'Shoulder bags': 'Sacs à épaule',
+  'Bag charms': 'Bijoux de sac',
+  'Plaid scarves': 'Écharpes à carreaux',
+  'Silk scarves': 'Foulards en soie',
+  'Scarves': 'Foulards',
   'Mini-sacs, foulards, écharpes et accessoires choisis pour illuminer chaque tenue. Découvrez vos nouvelles pièces préférées, simplement.':
     'Sacs, foulards, écharpes et accessoires choisis pour illuminer chaque tenue. Découvrez vos nouvelles pièces préférées.',
 };

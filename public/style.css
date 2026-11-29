@@ -231,3 +231,10 @@ a.button.kc-notify{text-decoration:none;display:inline-flex;align-items:center;g
 .kc-suggest-list li{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:8px 10px;border-radius:6px;cursor:pointer;font-size:13px;font-weight:500;color:var(--ink)}
 .kc-suggest-list li.on{background:var(--cream)}
 .kc-suggest-list li small{flex:none;font-size:10px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.kc-suggest{width:100%}
+.kc-suggest input{padding-right:32px}
+.kc-suggest-clear{position:absolute;top:50%;right:5px;transform:translateY(-50%);width:24px;height:24px;display:grid;place-items:center;border:0;border-radius:50%;background:transparent;color:var(--muted);font-size:19px;line-height:1;cursor:pointer}
+.kc-suggest-clear:hover{background:var(--cream);color:var(--ink)}
+.kc-type-pills{margin-top:-18px}
+.kc-pill-count{opacity:.55;font-size:.92em}
+@media (max-width:600px){.kc-type-pills{margin-top:-6px}}
