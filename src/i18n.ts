@@ -323,7 +323,7 @@ const D: Record<string, [string, string, string]> = {
   'Plaid scarves': ['Plaid scarves', 'Bufandas de cuadros', 'Karoschals'],
   'Silk scarves': ['Silk scarves', 'Pañuelos de seda', 'Seidentücher'],
   'Scarves': ['Scarves', 'Pañuelos', 'Tücher'],
-  'Tous les types': ['All types', 'Todos los tipos', 'Alle Typen'],
+  'Retirer ce filtre': ['Remove this filter', 'Quitar este filtro', 'Diesen Filter entfernen'],
   'Effacer la recherche': ['Clear search', 'Borrar la búsqueda', 'Suche löschen'],
 };
 
