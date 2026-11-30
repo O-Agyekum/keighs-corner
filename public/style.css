@@ -250,3 +250,17 @@ a.button.kc-notify{text-decoration:none;display:inline-flex;align-items:center;g
 .kc-active-filter{display:inline-flex;align-items:center;gap:8px;border:1px solid #deded8;background:#fff;border-radius:100px;padding:5px 10px 5px 13px;font-size:11px;color:#5a5d57;line-height:1.4}
 .kc-active-filter:hover{border-color:#b9b9b0;color:var(--ink)}
 .kc-active-filter span{font-size:15px;line-height:1;color:var(--muted)}
+
+/* Bandeau d’annonce défilant, sur le modèle de la bande de produits : le texte est
+   écrit deux fois et la piste glisse d’exactement la moitié, donc la boucle est invisible. */
+.announcement .kc-ticker{flex:1;min-width:0;overflow:hidden}
+.kc-ticker-track{display:flex;width:max-content;animation:kc-ticker-scroll 28s linear infinite}
+.kc-ticker:hover .kc-ticker-track{animation-play-state:paused}
+.kc-ticker-group{display:flex;align-items:center;gap:12px;padding-right:64px;white-space:nowrap}
+@keyframes kc-ticker-scroll{from{transform:translate3d(0,0,0)}to{transform:translate3d(-50%,0,0)}}
+/* Sans animation demandée par le système : le bandeau redevient fixe et centré. */
+@media (prefers-reduced-motion:reduce){
+ .kc-ticker-track{animation:none;width:100%;justify-content:center}
+ .kc-ticker-group{padding-right:0}
+ .kc-ticker-group[aria-hidden]{display:none}
+}
