@@ -39,7 +39,6 @@ export function MentionsLegales() {
     <p>{v(L.fullName, 'prénom et nom')}</p>
     <h3>{tr('Hébergeur')}</h3>
     <p>{L.host.name}<br />{tr(L.host.address)}<br />{tr('Téléphone :')} {v(L.host.phone, 'téléphone de l’hébergeur, à vérifier sur le site officiel de GitHub')}</p>
-    <p>{tr('Les photographies des produits sont chargées depuis le serveur d’images de Shopify (cdn.shopify.com).')}</p>
     <h3>{tr('Propriété intellectuelle')}</h3>
     <p>{tr('Les textes, photographies, logos et éléments graphiques de ce site appartiennent à {trade} ou sont utilisés avec autorisation. Toute reproduction sans accord écrit préalable est interdite.', { trade: L.tradeName })}</p>
     <h3>{tr('Conditions de vente et données personnelles')}</h3>
