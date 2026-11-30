@@ -256,13 +256,13 @@ a.button.kc-notify{text-decoration:none;display:inline-flex;align-items:center;g
    donc la boucle ne se voit pas. Cinq exemplaires remplissent même un écran très large. */
 .announcement .kc-ticker{flex:1;min-width:0;overflow:hidden}
 .kc-ticker-track{display:flex;width:max-content;will-change:transform;
- animation:kc-ticker-scroll 14s linear infinite}
+ animation:kc-ticker-scroll 17s linear infinite}
 .kc-ticker-group{display:flex;align-items:center;gap:12px;padding-right:64px;white-space:nowrap}
 .kc-ticker:hover .kc-ticker-track{animation-play-state:paused}
 @keyframes kc-ticker-scroll{from{transform:translate3d(0,0,0)}to{transform:translate3d(-50%,0,0)}}
 /* Sur téléphone le texte est plus court : moins de chemin, donc moins de temps,
    pour garder la même vitesse à l’œil. */
-@media (max-width:600px){.kc-ticker-track{animation-duration:7s}}
+@media (max-width:600px){.kc-ticker-track{animation-duration:8.5s}}
 /* Sans animation demandée par le système : le bandeau redevient fixe et centré,
    avec le message affiché une seule fois. */
 @media (prefers-reduced-motion:reduce){
