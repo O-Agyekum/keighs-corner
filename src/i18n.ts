@@ -324,6 +324,12 @@ const D: Record<string, [string, string, string]> = {
   'Silk scarves': ['Silk scarves', 'Pañuelos de seda', 'Seidentücher'],
   'Scarves': ['Scarves', 'Pañuelos', 'Tücher'],
   'Retirer ce filtre': ['Remove this filter', 'Quitar este filtro', 'Diesen Filter entfernen'],
+  'France et Union européenne, dès {p}': ['France and the European Union, from {p}', 'Francia y la Unión Europea, desde {p}', 'Frankreich und Europäische Union, ab {p}'],
+  'Rétractation': ['Right of withdrawal', 'Desistimiento', 'Widerrufsrecht'],
+  '14 jours pour changer d’avis': ['14 days to change your mind', '14 días para cambiar de opinión', '14 Tage Widerrufsfrist'],
+  'La Poste à domicile ({home}) ou Mondial Relay en point relais ({pickup})': ['La Poste home delivery ({home}) or Mondial Relay pick-up point ({pickup})', 'La Poste a domicilio ({home}) o punto de recogida Mondial Relay ({pickup})', 'La Poste Hauslieferung ({home}) oder Mondial-Relay-Paketshop ({pickup})'],
+  'Photos et état réel de chaque pièce': ['Real photos and condition of every piece', 'Fotos reales y estado de cada pieza', 'Echte Fotos und Zustand jedes Stücks'],
+  'Vous disposez de 14 jours après réception pour changer d’avis.': ['You have 14 days from delivery to change your mind.', 'Dispone de 14 días desde la recepción para cambiar de opinión.', 'Sie haben ab Erhalt 14 Tage Zeit, es sich anders zu überlegen.'],
   'Effacer la recherche': ['Clear search', 'Borrar la búsqueda', 'Suche löschen'],
 };
 
