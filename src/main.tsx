@@ -99,10 +99,8 @@ function App(){
  else view=<div className="empty-state section"><h1>{tr("Cette page n’existe pas.")}</h1><p>{tr("Reprenons votre visite depuis la boutique.")}</p><a href="#/shop" className="button dark">{tr("Voir les articles")} <Icon name="arrow"/></a></div>;
  return <div className="app-shell">
   <div className="announcement"><div className="kc-ticker"><div className="kc-ticker-track">
-   {[0,1].map(i=><span className="kc-ticker-group" key={i} aria-hidden={i?true:undefined}>
-    <span>{tr("Les détails font toute la différence —")} <b>Keigh’s Corner.</b></span>
-    <span className="demo-mark">{tr("Paiement sécurisé par lien SumUp ou PayPal")}</span>
-   </span>)}
+   <span>{tr("Les détails font toute la différence —")} <b>Keigh’s Corner.</b></span>
+   <span className="demo-mark">{tr("Paiement sécurisé par lien SumUp ou PayPal")}</span>
   </div></div></div>
   <header className="site-header"><div className="header-inner">
    <button className="icon-button mobile-menu" aria-label={tr("Ouvrir le menu")} onClick={()=>setMenuOpen(true)}><Icon name="menu"/></button>
