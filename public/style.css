@@ -251,20 +251,22 @@ a.button.kc-notify{text-decoration:none;display:inline-flex;align-items:center;g
 .kc-active-filter:hover{border-color:#b9b9b0;color:var(--ink)}
 .kc-active-filter span{font-size:15px;line-height:1;color:var(--muted)}
 
-/* Bandeau d’annonce : le message entre par la droite, traverse toute la barre et
-   sort par la gauche, puis recommence. Une seule copie, pour qu’on le voie bien
-   parcourir l’écran d’un bord à l’autre. */
+/* Bandeau d’annonce : le message est répété pour que la barre ne soit jamais vide.
+   Dix exemplaires, soit deux séries de cinq ; la piste glisse d’exactement la moitié,
+   donc la boucle ne se voit pas. Cinq exemplaires remplissent même un écran très large. */
 .announcement .kc-ticker{flex:1;min-width:0;overflow:hidden}
-.kc-ticker-track{display:flex;align-items:center;gap:12px;width:max-content;white-space:nowrap;
- will-change:transform;animation:kc-ticker-scroll 9s linear infinite}
+.kc-ticker-track{display:flex;width:max-content;will-change:transform;
+ animation:kc-ticker-scroll 14s linear infinite}
+.kc-ticker-group{display:flex;align-items:center;gap:12px;padding-right:64px;white-space:nowrap}
 .kc-ticker:hover .kc-ticker-track{animation-play-state:paused}
-@keyframes kc-ticker-scroll{from{transform:translate3d(100vw,0,0)}to{transform:translate3d(-100%,0,0)}}
-/* Écrans plus étroits : moins de chemin à parcourir, donc moins de temps, pour que
-   la vitesse reste la même à l’œil. */
-@media (min-width:1500px){.kc-ticker-track{animation-duration:12s}}
-@media (max-width:860px){.kc-ticker-track{animation-duration:6.3s}}
-@media (max-width:600px){.kc-ticker-track{animation-duration:3s}}
-/* Sans animation demandée par le système : le bandeau redevient fixe et centré. */
+@keyframes kc-ticker-scroll{from{transform:translate3d(0,0,0)}to{transform:translate3d(-50%,0,0)}}
+/* Sur téléphone le texte est plus court : moins de chemin, donc moins de temps,
+   pour garder la même vitesse à l’œil. */
+@media (max-width:600px){.kc-ticker-track{animation-duration:7s}}
+/* Sans animation demandée par le système : le bandeau redevient fixe et centré,
+   avec le message affiché une seule fois. */
 @media (prefers-reduced-motion:reduce){
  .kc-ticker-track{animation:none;width:100%;justify-content:center}
+ .kc-ticker-group{padding-right:0}
+ .kc-ticker-group:nth-child(n+2){display:none}
 }
