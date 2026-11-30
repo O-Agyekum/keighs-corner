@@ -256,14 +256,14 @@ a.button.kc-notify{text-decoration:none;display:inline-flex;align-items:center;g
    parcourir l’écran d’un bord à l’autre. */
 .announcement .kc-ticker{flex:1;min-width:0;overflow:hidden}
 .kc-ticker-track{display:flex;align-items:center;gap:12px;width:max-content;white-space:nowrap;
- will-change:transform;animation:kc-ticker-scroll 13s linear infinite}
+ will-change:transform;animation:kc-ticker-scroll 9s linear infinite}
 .kc-ticker:hover .kc-ticker-track{animation-play-state:paused}
 @keyframes kc-ticker-scroll{from{transform:translate3d(100vw,0,0)}to{transform:translate3d(-100%,0,0)}}
 /* Écrans plus étroits : moins de chemin à parcourir, donc moins de temps, pour que
    la vitesse reste la même à l’œil. */
-@media (min-width:1500px){.kc-ticker-track{animation-duration:17s}}
-@media (max-width:860px){.kc-ticker-track{animation-duration:9s}}
-@media (max-width:600px){.kc-ticker-track{animation-duration:4.5s}}
+@media (min-width:1500px){.kc-ticker-track{animation-duration:12s}}
+@media (max-width:860px){.kc-ticker-track{animation-duration:6.3s}}
+@media (max-width:600px){.kc-ticker-track{animation-duration:3s}}
 /* Sans animation demandée par le système : le bandeau redevient fixe et centré. */
 @media (prefers-reduced-motion:reduce){
  .kc-ticker-track{animation:none;width:100%;justify-content:center}
